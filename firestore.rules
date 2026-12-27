@@ -1,0 +1,102 @@
+// Вставьте весь этот файл в Firebase Console → Firestore Database → Rules → Publish.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function familyData(fid) { return get(/databases/$(db)/documents/families/$(fid)).data; }
+    function inFamily(fid) { return fid is string && fid != '' && me() in familyData(fid).members; }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    // Код дружбы: узнать имя можно только зная код целиком, список получить нельзя.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && code.matches('^[0-9]{9}$')
+        && request.resource.data.uid == me()
+        && request.resource.data.keys().hasOnly(['uid', 'name'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+    }
+
+    match /families/{fid} {
+      function oldMembers() { return resource.data.members; }
+      function newMembers() { return request.resource.data.members; }
+      function ownerSame() { return request.resource.data.owner == resource.data.owner; }
+      function touchedProfiles() { return request.resource.data.profiles.diff(resource.data.profiles).affectedKeys(); }
+      function invite() { return /databases/$(db)/documents/invites/$(fid + '_' + me()); }
+
+      // вступить можно только по приглашению от участника
+      function joining() {
+        return !(me() in oldMembers()) && me() in newMembers()
+          && newMembers().hasAll(oldMembers()) && newMembers().size() == oldMembers().size() + 1
+          && newMembers().size() <= 20 && ownerSame()
+          && touchedProfiles().hasOnly([me()])
+          && exists(invite()) && get(invite()).data.from in oldMembers();
+      }
+      function leaving() {
+        return me() in oldMembers() && !(me() in newMembers())
+          && oldMembers().hasAll(newMembers()) && newMembers().size() == oldMembers().size() - 1
+          && touchedProfiles().hasOnly([me()])
+          && (ownerSame() || (resource.data.owner == me() && request.resource.data.owner in newMembers()));
+      }
+      // владелец семьи может убрать участника
+      function removing() {
+        return resource.data.owner == me() && ownerSame()
+          && me() in newMembers()
+          && oldMembers().hasAll(newMembers()) && newMembers().size() == oldMembers().size() - 1
+          && touchedProfiles().hasOnly(oldMembers().removeAll(newMembers()));
+      }
+
+      allow get: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['owner', 'members', 'profiles'])
+        && request.resource.data.owner == me()
+        && request.resource.data.members == [me()];
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['owner', 'members', 'profiles'])
+        && (joining() || leaving() || removing());
+    }
+
+    match /invites/{inviteId} {
+      function valid() {
+        return request.resource.data.keys().hasOnly(['familyId', 'from', 'fromName', 'to'])
+          && request.resource.data.from == me()
+          && request.resource.data.to != me()
+          && inviteId == request.resource.data.familyId + '_' + request.resource.data.to
+          && inFamily(request.resource.data.familyId);
+      }
+      allow read, delete: if signedIn() && (resource.data.to == me() || resource.data.from == me());
+      allow create, update: if signedIn() && valid();
+    }
+
+    match /entries/{entryId} {
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['owner', 'ownerName', 'title', 'body', 'date', 'time', 'visibility',
+                                 'to', 'toName', 'familyId', 'images', 'read', 'updatedAt'])
+          && d.owner == me()
+          && d.title is string && d.title.size() <= 200
+          && d.body is string && d.body.size() <= 10000
+          && d.images is list && d.images.size() <= 3
+          && ((d.visibility == 'private' && d.to == '' && d.familyId == '')
+              || (d.visibility == 'family' && d.to == '' && inFamily(d.familyId))
+              || (d.visibility == 'direct' && d.to != me() && inFamily(d.familyId)
+                  && d.to in familyData(d.familyId).members));
+      }
+
+      allow read: if signedIn()
+        && (resource.data.owner == me()
+            || resource.data.to == me()
+            || (resource.data.visibility == 'family' && inFamily(resource.data.familyId)));
+      allow create: if signedIn() && valid();
+      allow update: if signedIn()
+        && ((resource.data.owner == me() && valid())
+            || (resource.data.to == me()
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])));
+      allow delete: if signedIn() && resource.data.owner == me();
+    }
+  }
+}
