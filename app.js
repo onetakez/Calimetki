@@ -1,4 +1,11 @@
 import { createStore } from './store.js';
+import { haptic } from './haptics.js';
+
+// Отклик на каждую кнопку. Кнопку входа не трогаем, чтобы не мешать окну Google.
+document.addEventListener('click', e => {
+  const button = e.target.closest?.('button');
+  if (button && !button.disabled && !button.closest('[data-vibration-ignore]')) haptic('light');
+}, true);
 
 const THEMES = {
   onyx: 'Onyx', burgundy: 'Burgundy', midnight: 'Midnight', sapphire: 'Sapphire',
@@ -227,8 +234,7 @@ function profileView() {
     h('div', { class: 'panel glass' },
       h('b', {}, 'Тема'),
       h('div', { class: 'themes' }, Object.entries(THEMES).map(([id, label]) =>
-        h('button', { class: 'swatch' + (id === (state.theme || 'onyx') ? ' on' : ''), onclick: () => { applyTheme(id); run(() => store.setTheme(id)); } },
-          h('i', { 'data-theme': id }), h('span', {}, label))))),
+        h('button', { class: 'theme' + (id === (state.theme || 'onyx') ? ' on' : ''), onclick: () => { applyTheme(id); run(() => store.setTheme(id)); } }, label)))),
     h('div', { class: 'panel glass' },
       h('b', {}, 'Установить на телефон'),
       h('small', {}, 'iPhone: откройте в Safari → «Поделиться» → «На экран Домой».'),
@@ -243,14 +249,19 @@ function loginView() {
       h('img', { class: 'logo', src: 'icon-192.png', alt: '' }),
       h('h1', {}, 'Calimetki'),
       h('p', {}, 'Календарь и заметки для своих'),
-      h('button', { class: 'primary', onclick: () => run(() => store.signIn()) },
+      h('button', { class: 'primary', 'data-vibration-ignore': '', onclick: () => run(() => store.signIn()) },
         store.mode === 'cloud' ? 'Войти через Google' : 'Попробовать (демо)'),
       store.mode === 'demo' && h('small', {}, 'Вход через Google заработает после настройки Firebase (см. README).')));
 }
 
 const VIEWS = { calendar: calendarView, notes: notesView, inbox: inboxView, family: familyView, profile: profileView };
 
+let pending;
 function render() {
+  clearTimeout(pending);
+  pending = setTimeout(draw);
+}
+function draw() {
   if (!store || !state?.ready) return;
   applyTheme(state.theme || localStorage.getItem('calimetki-theme'));
   if (!state.user) { closeLayer(); return root.replaceChildren(loginView()); }
@@ -272,8 +283,11 @@ function render() {
 
 /* ---------- окно записи ---------- */
 function closeLayer() {
-  layer.replaceChildren();
-  document.body.classList.remove('locked');
+  const open = layer.firstChild;
+  setTimeout(() => {
+    open?.remove();
+    if (!layer.firstChild) document.body.classList.remove('locked');
+  });
 }
 function sheet(...content) {
   document.body.classList.add('locked');
@@ -364,7 +378,7 @@ function editEntry(source) {
       images, read: visibility === 'direct' && to === e.to ? !!e.read : false,
       updatedAt: Date.now()
     }), visibility === 'direct' && !e.id ? 'Записка отправлена' : 'Сохранено');
-    if (ok) closeLayer(); else save.disabled = false;
+    if (ok) { haptic('success'); closeLayer(); } else save.disabled = false;
   };
 
   sheet(h('form', { onsubmit: submit },

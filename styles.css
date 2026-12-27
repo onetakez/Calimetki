@@ -31,6 +31,8 @@ button, input, textarea, select { font:inherit; color:inherit }
 button { border:0; background:none; cursor:pointer }
 button:active { transform:scale(.96) }
 button:disabled { opacity:.5 }
+/* тап по картинке внутри кнопки должен давать отклик и на iPhone */
+button svg, button img { pointer-events:none }
 
 /* Liquid glass */
 .glass {
@@ -38,7 +40,7 @@ button:disabled { opacity:.5 }
   -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%);
   border:1px solid rgba(var(--tint), var(--stroke));
   box-shadow:inset 0 1px 1px rgba(var(--tint), var(--shine)), inset 0 -8px 20px rgba(var(--tint), .04), 0 10px 30px rgba(0,0,0,.18);
-  border-radius:26px }
+  border-radius:14px }
 
 main { max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 170px); display:flex; flex-direction:column; gap:12px }
 header { display:flex; justify-content:space-between; align-items:center }
@@ -52,30 +54,30 @@ small { color:var(--muted); font-size:13px }
 .row { display:flex; gap:10px; align-items:center }
 .between { justify-content:space-between }
 
-input, textarea, select { width:100%; min-width:0; min-height:46px; padding:11px 14px; border-radius:16px; border:1px solid rgba(var(--tint), var(--stroke)); background:rgba(var(--tint), .1); outline:none }
+input, textarea, select { width:100%; min-width:0; min-height:46px; padding:11px 14px; border-radius:10px; border:1px solid rgba(var(--tint), var(--stroke)); background:rgba(var(--tint), .1); outline:none }
 input:focus, textarea:focus, select:focus { border-color:var(--accent) }
-input.glass { border-radius:26px }
+input.glass { border-radius:12px }
 textarea { resize:vertical }
 option { background:var(--bg) }
 label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); min-width:0 }
 label input, label select { color:var(--text); font-size:16px; -webkit-appearance:none; appearance:none }
 .two { display:grid; grid-template-columns:1.3fr 1fr; gap:10px }
 
-.primary, .ghost, .danger { min-height:44px; padding:10px 20px; border-radius:99px; font-weight:600 }
+.primary, .ghost, .danger { min-height:44px; padding:10px 20px; border-radius:10px; font-weight:600 }
 .primary { background:var(--accent); color:var(--on); box-shadow:inset 0 1px 1px rgba(255,255,255,.45) }
 .ghost { background:rgba(var(--tint), .14); border:1px solid rgba(var(--tint), var(--stroke)) }
 .danger { color:#ff6b6b }
-.round { width:40px; height:40px; flex:none; border-radius:50%; background:rgba(var(--tint), .14); font-size:22px; line-height:1 }
+.round { width:40px; height:40px; flex:none; border-radius:10px; background:rgba(var(--tint), .14); font-size:22px; line-height:1 }
 
 /* Календарь */
 .month { padding:12px }
 .month-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px }
 .grid { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; row-gap:4px }
 .grid em { font-style:normal; font-size:12px; color:var(--muted); padding:4px 0 }
-.day { position:relative; aspect-ratio:1; max-height:52px; width:100%; border-radius:50% }
+.day { position:relative; aspect-ratio:1; max-height:52px; width:100%; border-radius:10px }
 .day.today { box-shadow:inset 0 0 0 1.5px var(--accent) }
 .day.selected { background:var(--accent); color:var(--on); font-weight:700 }
-.day.marked::after { content:""; position:absolute; left:calc(50% - 3px); bottom:5px; width:6px; height:6px; border-radius:50%; background:var(--accent) }
+.day.marked::after { content:""; position:absolute; left:calc(50% - 7px); bottom:5px; width:14px; height:3px; border-radius:1px; background:var(--accent) }
 .day.selected::after { background:var(--on) }
 
 /* Карточки */
@@ -83,46 +85,45 @@ label input, label select { color:var(--text); font-size:16px; -webkit-appearanc
 .card-text { flex:1; min-width:0 }
 .card strong, .card p { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
 .card p { color:var(--muted); font-size:14px }
-.card img { width:64px; height:64px; object-fit:cover; border-radius:14px }
+.card img { width:64px; height:64px; object-fit:cover; border-radius:8px }
 .card.unread { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), 0 10px 30px rgba(0,0,0,.18) }
 .empty { text-align:center; color:var(--muted); padding:28px 16px }
 
 .segmented { display:flex; padding:4px }
-.segmented button { flex:1; padding:8px; border-radius:99px }
+.segmented button { flex:1; padding:8px; border-radius:9px }
 .segmented .on { background:var(--accent); color:var(--on); font-weight:600 }
 
 /* Навигация */
 nav { position:fixed; z-index:5; left:10px; right:10px; bottom:calc(env(safe-area-inset-bottom) + 10px); max-width:540px; margin:0 auto; display:flex; padding:6px; background-color:color-mix(in srgb, var(--bg) 62%, transparent) }
-nav button { position:relative; flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 0; border-radius:20px; font-size:11px; color:var(--muted) }
+nav button { position:relative; flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 0; border-radius:10px; font-size:11px; color:var(--muted) }
 nav button.on { color:var(--text); background:color-mix(in srgb, var(--accent) 20%, transparent); box-shadow:inset 0 1px 1px rgba(var(--tint), var(--shine)) }
 nav svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
-nav b { position:absolute; top:2px; left:calc(50% + 6px); min-width:18px; padding:0 5px; border-radius:9px; background:#ff3b5c; color:#fff; font-size:11px; line-height:18px }
-.fab { position:fixed; z-index:5; right:max(18px, calc(50% - 262px)); bottom:calc(env(safe-area-inset-bottom) + 92px); width:60px; height:60px; border-radius:50%; background:var(--accent); color:var(--on); font-size:32px; box-shadow:inset 0 2px 2px rgba(255,255,255,.5), 0 8px 24px rgba(0,0,0,.35) }
+nav b { position:absolute; top:2px; left:calc(50% + 6px); min-width:18px; padding:0 5px; border-radius:5px; background:#ff3b5c; color:#fff; font-size:11px; line-height:18px }
+.fab { position:fixed; z-index:5; right:max(18px, calc(50% - 262px)); bottom:calc(env(safe-area-inset-bottom) + 92px); width:60px; height:60px; border-radius:16px; background:var(--accent); color:var(--on); font-size:32px; box-shadow:inset 0 2px 2px rgba(255,255,255,.5), 0 8px 24px rgba(0,0,0,.35) }
 
 /* Окно записи */
 .backdrop { position:fixed; inset:0; z-index:10; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.4) }
-.sheet { width:100%; max-width:560px; max-height:92dvh; overflow-y:auto; overscroll-behavior:contain; padding:18px 18px calc(env(safe-area-inset-bottom) + 24px); border-radius:32px 32px 0 0; display:flex; flex-direction:column; gap:12px; background-color:color-mix(in srgb, var(--bg) 72%, transparent); animation:up .28s ease-out }
+.sheet { width:100%; max-width:560px; max-height:92dvh; overflow-y:auto; overscroll-behavior:contain; padding:18px 18px calc(env(safe-area-inset-bottom) + 24px); border-radius:18px 18px 0 0; display:flex; flex-direction:column; gap:12px; background-color:color-mix(in srgb, var(--bg) 72%, transparent); animation:up .28s ease-out }
 .sheet > * { flex:none }
 @keyframes up { from { transform:translateY(40px); opacity:0 } }
 .full { white-space:pre-wrap; overflow-wrap:anywhere }
 .photos { display:flex; flex-wrap:wrap; gap:8px }
 .photos:empty { display:none }
-.photos img { width:96px; height:96px; object-fit:cover; border-radius:16px }
+.photos img { width:96px; height:96px; object-fit:cover; border-radius:10px }
 .thumb { position:relative }
-.thumb button { position:absolute; top:4px; right:4px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,.65); color:#fff }
+.thumb button { position:absolute; top:4px; right:4px; width:28px; height:28px; border-radius:7px; background:rgba(0,0,0,.65); color:#fff }
 .zoom { position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:rgba(0,0,0,.94) }
 .zoom img { max-width:100vw; max-height:100dvh }
 
 /* Семья и профиль */
 .code { font-size:32px; font-weight:700; letter-spacing:2px; font-variant-numeric:tabular-nums }
-.avatar { width:40px; height:40px; flex:none; border-radius:50%; display:grid; place-items:center; object-fit:cover; background:var(--accent); color:var(--on); font-weight:700 }
+.avatar { width:40px; height:40px; flex:none; border-radius:10px; display:grid; place-items:center; object-fit:cover; background:var(--accent); color:var(--on); font-weight:700 }
 .avatar.big { width:88px; height:88px; font-size:36px }
-.themes { display:grid; grid-template-columns:repeat(3,1fr); gap:10px }
-.swatch { display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 2px; border-radius:18px; font-size:12px; border:1px solid transparent }
-.swatch.on { border-color:var(--accent); background:rgba(var(--tint), .14) }
-.swatch i { width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 30% 25%, var(--accent), var(--a) 50%, var(--bg)); box-shadow:inset 0 2px 3px rgba(255,255,255,.4) }
+.themes { display:grid; grid-template-columns:repeat(2,1fr); gap:8px }
+.theme { min-height:46px; border-radius:10px; font-weight:600; background:rgba(var(--tint), .1); border:1px solid rgba(var(--tint), var(--stroke)) }
+.theme.on { background:var(--accent); color:var(--on); border-color:var(--accent) }
 
 .login { min-height:100dvh; justify-content:center; padding-bottom:24px }
 .login .panel { padding:36px 24px }
-.logo { width:96px; height:96px; border-radius:24px }
+.logo { width:96px; height:96px; border-radius:14px }
 .toast { position:fixed; z-index:30; top:calc(env(safe-area-inset-top) + 12px); left:16px; right:16px; max-width:440px; margin:0 auto; padding:12px 18px; text-align:center; background-color:color-mix(in srgb, var(--bg) 94%, transparent) }

@@ -1,6 +1,6 @@
 // Сначала сеть (чтобы обновления приходили сразу), без сети — из кэша.
-const CACHE = 'calimetki-v1';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'store.js', 'config.js', 'manifest.webmanifest', 'icon-192.png'];
+const CACHE = 'calimetki-v2';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'store.js', 'config.js', 'haptics.js', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
